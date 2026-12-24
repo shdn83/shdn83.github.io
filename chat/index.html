@@ -1,735 +1,210 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#f7f5ef">
-    <title>محادثة مباشرة | Banan</title>
-    <style>
-        :root {
-            color-scheme: light;
-            --primary: #4a5ea8;
-            --background: #faf7f2;
-            --keyboard: #d1d3db;
-            --deaf-bubble: #e8e8ed;
-            --exit: #cc3838;
-            --ink: #1f222e;
-            --white: #ffffff;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Arabic", "Geeza Pro", sans-serif;
-        }
-
-        * { box-sizing: border-box; }
-
-        html, body {
-            margin: 0;
-            min-height: 100%;
-            background: var(--background);
-            color: var(--ink);
-        }
-
-        body {
-            min-height: 100dvh;
-            overscroll-behavior: none;
-        }
-
-        button, input {
-            font: inherit;
-        }
-
-        button {
-            border: 0;
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        button:disabled {
-            cursor: default;
-            opacity: .4;
-        }
-
-        #app {
-            width: min(100%, 680px);
-            min-height: 100dvh;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            background: var(--background);
-        }
-
-        .header {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 16px;
-            background: var(--background);
-        }
-
-        .avatar {
-            width: 40px;
-            height: 40px;
-            flex: 0 0 40px;
-            display: grid;
-            place-items: center;
-            border-radius: 50%;
-            background: var(--primary);
-            color: white;
-            font-size: 20px;
-        }
-
-        .header-copy {
-            min-width: 0;
-            text-align: right;
-        }
-
-        .header-copy h1 {
-            margin: 0;
-            font-size: 17px;
-            line-height: 1.3;
-            font-weight: 700;
-        }
-
-        .header-copy p {
-            margin: 2px 0 0;
-            color: var(--primary);
-            font-size: 12px;
-        }
-
-        .end-button {
-            width: 38px;
-            height: 38px;
-            margin-inline-start: auto;
-            border-radius: 10px;
-            background: color-mix(in srgb, var(--exit) 12%, transparent);
-            color: var(--exit);
-            font-size: 21px;
-        }
-
-        #messages {
-            flex: 1 1 auto;
-            min-height: 160px;
-            overflow-y: auto;
-            padding: 16px;
-            scroll-behavior: smooth;
-        }
-
-        .message-row {
-            display: flex;
-            margin: 10px 0;
-        }
-
-        .message-row.deaf {
-            justify-content: flex-end;
-        }
-
-        .message-row.hearing {
-            justify-content: flex-start;
-        }
-
-        .message {
-            max-width: calc(100% - 60px);
-            padding: 10px 14px;
-            border-radius: 18px;
-            line-height: 1.5;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
-
-        .message.deaf {
-            background: var(--deaf-bubble);
-            color: var(--ink);
-        }
-
-        .message.hearing {
-            background: var(--primary);
-            color: white;
-        }
-
-        .system-message {
-            margin: 18px auto;
-            color: var(--exit);
-            text-align: center;
-            font-size: 14px;
-        }
-
-        .composer {
-            display: flex;
-            align-items: flex-end;
-            gap: 10px;
-            padding: 8px 16px;
-            background: var(--background);
-        }
-
-        .composer-box {
-            min-height: 46px;
-            flex: 1;
-            display: flex;
-            align-items: flex-end;
-            gap: 8px;
-            padding: 6px;
-            border-radius: 22px;
-            background: var(--white);
-        }
-
-        #draft {
-            width: 100%;
-            min-height: 34px;
-            max-height: 150px;
-            padding: 7px 8px;
-            border: 0;
-            outline: 0;
-            resize: none;
-            background: transparent;
-            color: var(--ink);
-            direction: rtl;
-            text-align: right;
-        }
-
-        #draft::placeholder {
-            color: #777b85;
-        }
-
-        .round-button {
-            width: 34px;
-            height: 34px;
-            flex: 0 0 34px;
-            display: grid;
-            place-items: center;
-            border-radius: 50%;
-            background: var(--primary);
-            color: white;
-            font-size: 19px;
-            font-weight: 700;
-        }
-
-        .keyboard {
-            padding: 8px 6px 4px;
-            background: var(--keyboard);
-        }
-
-        .key-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .key-row {
-            display: grid;
-            grid-template-columns: repeat(7, minmax(0, 1fr));
-            gap: 6px;
-            min-height: 58px;
-        }
-
-        .sign-key,
-        .action-key,
-        .space-key {
-            min-width: 0;
-            min-height: 58px;
-            border-radius: 8px;
-            background: white;
-            color: var(--ink);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 2px;
-            padding: 3px;
-            transition: transform .1s, opacity .1s;
-        }
-
-        .sign-key:active,
-        .action-key:active,
-        .space-key:active,
-        .shortcut:active {
-            transform: scale(.96);
-            opacity: .55;
-        }
-
-        .sign-key strong {
-            font-size: 13px;
-            line-height: 1;
-        }
-
-        .sign-key img {
-            width: 100%;
-            height: 38px;
-            object-fit: contain;
-        }
-
-        .bottom-row {
-            display: grid;
-            grid-template-columns: 1.15fr 1fr 1fr 2.1fr 1.15fr;
-            gap: 6px;
-            min-height: 58px;
-            margin-top: 6px;
-        }
-
-        .action-key {
-            background: rgb(31 34 46 / 12%);
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .space-key {
-            gap: 4px;
-            font-size: 12px;
-            color: rgb(31 34 46 / 72%);
-        }
-
-        .space-key span:last-child {
-            font-size: 17px;
-        }
-
-        .shortcuts {
-            padding: 10px 12px 8px;
-            background: var(--deaf-bubble);
-        }
-
-        .shortcuts-title {
-            margin: 0 4px 8px;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .shortcut-list {
-            display: flex;
-            gap: 10px;
-            overflow-x: auto;
-            padding-bottom: 2px;
-        }
-
-        .shortcut {
-            min-width: 110px;
-            height: 72px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 3px;
-            border-radius: 16px;
-            background: white;
-            color: var(--ink);
-        }
-
-        .shortcut-emoji {
-            font-size: 31px;
-            line-height: 1;
-        }
-
-        .shortcut-text {
-            max-width: 100px;
-            overflow: hidden;
-            font-size: 11px;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        dialog {
-            width: min(320px, calc(100% - 32px));
-            border: 0;
-            border-radius: 18px;
-            padding: 22px;
-            color: var(--ink);
-            text-align: right;
-        }
-
-        dialog::backdrop {
-            background: rgb(0 0 0 / 50%);
-        }
-
-        dialog h2 {
-            margin: 0 0 8px;
-            font-size: 19px;
-        }
-
-        dialog p {
-            margin: 0;
-        }
-
-        .dialog-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: 18px;
-        }
-
-        .dialog-actions button {
-            flex: 1;
-            min-height: 42px;
-            border-radius: 12px;
-            background: var(--primary);
-            color: white;
-            font-weight: 700;
-        }
-
-        .dialog-actions .cancel {
-            background: #e4e5ea;
-            color: var(--ink);
-        }
-
-        @media (max-width: 390px) {
-            .key-row, .bottom-row {
-                gap: 4px;
-            }
-
-            .keyboard {
-                padding-inline: 4px;
-            }
-
-            .sign-key img {
-                height: 34px;
-            }
-
-            .message {
-                max-width: calc(100% - 42px);
-            }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>محادثة Banan</title>
+  <style>
+    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "SF Arabic", sans-serif; }
+    body { margin: 0; background: #f7f5ef; color: #202936; }
+    main { max-width: 680px; min-height: 100vh; margin: auto; display: flex; flex-direction: column; }
+    header { padding: 18px 20px; background: #496dad; color: white; display: flex; align-items: center; justify-content: space-between; }
+    header h1 { margin: 0; font-size: 20px; }
+    #status { font-size: 13px; opacity: .9; }
+    #messages { flex: 1; padding: 18px; overflow-y: auto; }
+    .message { max-width: 78%; margin: 8px 0; padding: 11px 14px; border-radius: 16px; line-height: 1.5; white-space: pre-wrap; }
+    .deaf { background: #dce7f7; margin-left: auto; }
+    .hearing { background: #496dad; color: white; margin-right: auto; }
+    .system { text-align: center; color: #a33d3d; margin: 18px; }
+    form { display: flex; gap: 8px; padding: 12px; background: white; border-top: 1px solid #ddd; }
+    input { flex: 1; min-width: 0; border: 1px solid #ccd3df; border-radius: 22px; padding: 12px 15px; font-size: 16px; }
+    button { border: 0; border-radius: 22px; padding: 0 18px; background: #496dad; color: white; font-weight: 700; }
+    #end { background: #a94b4b; padding: 8px 13px; }
+    dialog { border: 0; border-radius: 18px; padding: 22px; max-width: 320px; }
+    dialog::backdrop { background: #0008; }
+    .dialog-actions { display: flex; gap: 8px; margin-top: 18px; }
+    .dialog-actions button { padding: 10px 16px; }
+    .cancel { background: #e3e6eb; color: #202936; }
+  </style>
 </head>
 <body>
-<main id="app">
-    <header class="header">
-        <div class="avatar" aria-hidden="true">●</div>
-        <div class="header-copy">
-            <h1>محادثة مباشرة</h1>
-            <p id="status">جارٍ الاتصال…</p>
-        </div>
-        <button id="end" class="end-button" type="button" aria-label="إنهاء المحادثة">↪</button>
-    </header>
-
-    <section id="messages" aria-live="polite"></section>
-
-    <form id="composer" class="composer">
-        <div class="composer-box">
-            <button id="send" class="round-button" type="submit" aria-label="إرسال">↑</button>
-            <textarea id="draft" rows="1" readonly autocomplete="off" placeholder="اكتب رسالتك" aria-label="مسودة الرسالة"></textarea>
-        </div>
-        <button id="toggle-panel" class="round-button" type="button" aria-label="الاختصارات" aria-expanded="false">⌃</button>
-    </form>
-
-    <section id="keyboard" class="keyboard" aria-label="كيبورد لغة الإشارة"></section>
-    <section id="shortcuts" class="shortcuts hidden" aria-label="الاختصارات">
-        <h2 class="shortcuts-title">اختصاراتي</h2>
-        <div id="shortcut-list" class="shortcut-list"></div>
-    </section>
+<main>
+  <header>
+    <div>
+      <h1>محادثة Banan</h1>
+      <span id="status">جارٍ الاتصال…</span>
+    </div>
+    <button id="end" type="button">إنهاء</button>
+  </header>
+  <section id="messages" aria-live="polite"></section>
+  <form id="composer">
+    <input id="text" autocomplete="off" placeholder="اكتب رسالتك" aria-label="نص الرسالة">
+    <button type="submit">إرسال</button>
+  </form>
 </main>
 
-<dialog id="confirm-dialog">
-    <h2>إنهاء المحادثة؟</h2>
-    <p>هل أنت متأكد أنك تريد إنهاء المحادثة؟</p>
-    <div class="dialog-actions">
-        <button id="cancel-end" class="cancel" type="button">إلغاء</button>
-        <button id="confirm-end" type="button">تأكيد</button>
-    </div>
+<dialog id="confirm">
+  <h2>إنهاء المحادثة؟</h2>
+  <p>هل أنت متأكد أنك تريد إنهاء المحادثة؟</p>
+  <div class="dialog-actions">
+    <button id="cancel" class="cancel" type="button">إلغاء</button>
+    <button id="confirmEnd" type="button">تأكيد</button>
+  </div>
 </dialog>
 
 <script>
-    const SUPABASE_URL = "https://keavgwwuxnsvqgkanmcd.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_0Pnw9GkXMoWzuOvpMx9Rwg_7MF2wKsf";
-    const room = new URLSearchParams(location.search).get("room");
-    const participantStorageKey = "banan.participant.hearing";
-    const participantID = getParticipantID();
-    const headers = {
-        apikey: SUPABASE_KEY,
-        Authorization: "Bearer " + SUPABASE_KEY,
-        "Content-Type": "application/json",
-        "x-room-id": room || ""
-    };
+const SUPABASE_URL = "https://keavgwwuxnsvqgkanmcd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0Pnw9GkXMoWzuOvpMx9Rwg_7MF2wKsf";
+const room = (new URLSearchParams(location.search).get("room") || "").trim().toLowerCase();
+const participantStorageKey = "banan.participant.hearing";
+const participantID = getParticipantID();
+const headers = {
+  apikey: SUPABASE_KEY,
+  Authorization: "Bearer " + SUPABASE_KEY,
+  "Content-Type": "application/json",
+  "x-room-id": room || ""
+};
+let lastCreatedAt = null;
+let ended = false;
 
-    const signRows = [
-        ["ا", "ب", "ت", "ث", "ج", "ح", "خ"],
-        ["د", "ذ", "ر", "ز", "س", "ش", "ص"],
-        ["ض", "ط", "ظ", "ع", "غ", "ف", "ق"],
-        ["ك", "ل", "م", "ن", "ه", "و", "ي"]
-    ];
-    const digitRows = [
-        ["١", "٢", "٣", "٤", "٥"],
-        ["٦", "٧", "٨", "٩", "٠"]
-    ];
-    const extras = ["ة", "ء"];
-    const shortcuts = [
-        ["👋", "السلام عليكم ممكن المنيو؟"],
-        ["☕", "ابي قهوة اليوم"],
-        ["🙏", "شكراً لك!"],
-        ["❓", "ممكن تعيد كلامك؟"]
-    ];
+function getParticipantID() {
+  const existing = localStorage.getItem(participantStorageKey);
+  if (existing && /^[0-9a-f-]{36}$/i.test(existing)) return existing;
+  const value = crypto.randomUUID();
+  localStorage.setItem(participantStorageKey, value);
+  return value;
+}
 
-    const messages = document.querySelector("#messages");
-    const status = document.querySelector("#status");
-    const draft = document.querySelector("#draft");
-    const keyboard = document.querySelector("#keyboard");
-    const shortcutsPanel = document.querySelector("#shortcuts");
-    const togglePanel = document.querySelector("#toggle-panel");
-    const endButton = document.querySelector("#end");
-    const dialog = document.querySelector("#confirm-dialog");
+const messages = document.querySelector("#messages");
+const status = document.querySelector("#status");
+const text = document.querySelector("#text");
 
-    let lastCreatedAt = null;
-    let ended = false;
-    let showsNumbers = false;
-    let showShortcuts = false;
+function api(path, options = {}) {
+  return fetch(SUPABASE_URL + path, {
+    ...options,
+    headers: { ...headers, ...(options.headers || {}) }
+  });
+}
 
-    function getParticipantID() {
-        const existing = localStorage.getItem(participantStorageKey);
-        if (existing && /^[0-9a-f-]{36}$/i.test(existing)) return existing;
-        const value = crypto.randomUUID();
-        localStorage.setItem(participantStorageKey, value);
-        return value;
-    }
+function addMessage(message, className = message.sender) {
+  const item = document.createElement("div");
+  item.className = "message " + className;
+  item.dataset.id = message.id || "";
+  item.textContent = message.text;
+  messages.append(item);
+  messages.scrollTop = messages.scrollHeight;
+}
 
-    function api(path, options = {}) {
-        return fetch(SUPABASE_URL + path, {
-            ...options,
-            headers: { ...headers, ...(options.headers || {}) }
-        });
-    }
+function addSystemMessage(value) {
+  const item = document.createElement("div");
+  item.className = "system";
+  item.textContent = value;
+  messages.append(item);
+}
 
-    function imageURL(token) {
-        return "assets/" + encodeURIComponent(token) + ".svg";
-    }
-
-    function addMessage(message) {
-        if (message.id && document.querySelector('[data-id="' + message.id + '"]')) return;
-
-        const row = document.createElement("div");
-        row.className = "message-row " + message.sender;
-        const bubble = document.createElement("div");
-        bubble.className = "message " + message.sender;
-        bubble.dataset.id = message.id || crypto.randomUUID();
-        bubble.textContent = message.text;
-        row.append(bubble);
-        messages.append(row);
-        messages.scrollTop = messages.scrollHeight;
-    }
-
-    function addSystemMessage(value) {
-        const item = document.createElement("div");
-        item.className = "system-message";
-        item.textContent = value;
-        messages.append(item);
-        messages.scrollTop = messages.scrollHeight;
-    }
-
-    function setUnavailable(message) {
-        ended = true;
-        status.textContent = message;
-        draft.disabled = true;
-        endButton.disabled = true;
-        document.querySelector("#send").disabled = true;
-        keyboard.classList.add("hidden");
-        togglePanel.disabled = true;
-        addSystemMessage("لا يمكن الدخول إلى هذه المحادثة.");
-    }
-
-    async function joinRoom() {
-        const response = await api("/rest/v1/rpc/join_chat_room", {
-            method: "POST",
-            body: JSON.stringify({
-                p_room_id: room,
-                p_role: "hearing",
-                p_participant_id: participantID
-            })
-        });
-        return response.ok && (await response.json()) === true;
-    }
-
-    async function poll() {
-        if (!room || ended) return;
-
-        try {
-            const roomResponse = await api(
-                "/rest/v1/chat_rooms?id=eq." + encodeURIComponent(room) + "&select=status"
-            );
-            const rooms = await roomResponse.json();
-
-            if (!rooms[0] || rooms[0].status === "ended") {
-                ended = true;
-                status.textContent = "انتهت المحادثة";
-                draft.disabled = true;
-                endButton.disabled = true;
-                keyboard.classList.add("hidden");
-                addSystemMessage("الطرف الآخر خرج من المحادثة.");
-                return;
-            }
-
-            let path = "/rest/v1/chat_messages?room_id=eq." +
-                encodeURIComponent(room) + "&order=created_at.asc";
-            if (lastCreatedAt) path += "&created_at=gt." + encodeURIComponent(lastCreatedAt);
-
-            const response = await api(path);
-            const incoming = await response.json();
-
-            for (const message of incoming) {
-                addMessage(message);
-                lastCreatedAt = message.created_at;
-            }
-
-            status.textContent = "متصل الآن عبر الرمز";
-        } catch {
-            status.textContent = "جارٍ إعادة الاتصال…";
-        }
-
-        setTimeout(poll, 1000);
-    }
-
-    function appendToken(token) {
-        if (ended) return;
-        if (token === " " && (!draft.value || draft.value.endsWith(" "))) return;
-        draft.value += token;
-    }
-
-    function renderSignKey(token) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "sign-key";
-        button.setAttribute("aria-label", "حرف " + token);
-        const label = document.createElement("strong");
-        label.textContent = token;
-        const image = document.createElement("img");
-        image.src = imageURL(token);
-        image.alt = "";
-        button.append(label, image);
-        button.addEventListener("click", () => appendToken(token));
-        return button;
-    }
-
-    function renderKeyboard() {
-        keyboard.replaceChildren();
-        const rows = showsNumbers ? digitRows : signRows;
-
-        const grid = document.createElement("div");
-        grid.className = "key-grid";
-
-        for (const row of rows) {
-            const rowElement = document.createElement("div");
-            rowElement.className = "key-row";
-            for (const token of row) rowElement.append(renderSignKey(token));
-            grid.append(rowElement);
-        }
-
-        const bottom = document.createElement("div");
-        bottom.className = "bottom-row";
-
-        const deleteButton = document.createElement("button");
-        deleteButton.type = "button";
-        deleteButton.className = "action-key";
-        deleteButton.textContent = "حذف";
-        deleteButton.addEventListener("click", () => {
-            draft.value = Array.from(draft.value).slice(0, -1).join("");
-        });
-        bottom.append(deleteButton);
-
-        if (!showsNumbers) {
-            for (const token of extras) bottom.append(renderSignKey(token));
-        } else {
-            const filler = document.createElement("div");
-            filler.className = "action-key";
-            filler.style.visibility = "hidden";
-            bottom.append(filler);
-        }
-
-        const space = document.createElement("button");
-        space.type = "button";
-        space.className = "space-key";
-        space.innerHTML = "<span>مسافة</span><span>␠</span>";
-        space.addEventListener("click", () => appendToken(" "));
-        bottom.append(space);
-
-        const mode = document.createElement("button");
-        mode.type = "button";
-        mode.className = "action-key";
-        mode.textContent = showsNumbers ? "أبج" : "١٢٣";
-        mode.addEventListener("click", () => {
-            showsNumbers = !showsNumbers;
-            renderKeyboard();
-        });
-        bottom.append(mode);
-
-        grid.append(bottom);
-        keyboard.append(grid);
-    }
-
-    function renderShortcuts() {
-        const list = document.querySelector("#shortcut-list");
-        list.replaceChildren();
-        for (const [emoji, value] of shortcuts) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "shortcut";
-            button.setAttribute("aria-label", value);
-            button.innerHTML = '<span class="shortcut-emoji">' + emoji + '</span>' +
-                '<span class="shortcut-text">' + value + '</span>';
-            button.addEventListener("click", () => sendMessage(value));
-            list.append(button);
-        }
-    }
-
-    async function sendMessage(value = draft.value) {
-        const trimmed = value.trim();
-        if (!trimmed || ended) return;
-
-        const message = {
-            room_id: room,
-            text: trimmed,
-            sender: "hearing"
-        };
-
-        const response = await api("/rest/v1/chat_messages", {
-            method: "POST",
-            headers: { Prefer: "return=minimal" },
-            body: JSON.stringify(message)
-        });
-
-        if (response.ok) {
-            addMessage({ ...message, id: crypto.randomUUID() });
-            draft.value = "";
-        }
-    }
-
-    document.querySelector("#composer").addEventListener("submit", event => {
-        event.preventDefault();
-        sendMessage();
+async function joinRoom() {
+  try {
+    const response = await api("/rest/v1/rpc/join_chat_room", {
+      method: "POST",
+      body: JSON.stringify({
+        p_room_id: room,
+        p_role: "hearing",
+        p_participant_id: participantID
+      })
     });
-
-    togglePanel.addEventListener("click", () => {
-        showShortcuts = !showShortcuts;
-        shortcutsPanel.classList.toggle("hidden", !showShortcuts);
-        keyboard.classList.toggle("hidden", showShortcuts);
-        togglePanel.textContent = showShortcuts ? "⌄" : "⌃";
-        togglePanel.setAttribute("aria-expanded", String(showShortcuts));
-    });
-
-    endButton.addEventListener("click", () => dialog.showModal());
-    document.querySelector("#cancel-end").addEventListener("click", () => dialog.close());
-    document.querySelector("#confirm-end").addEventListener("click", async () => {
-        await api("/rest/v1/rpc/end_chat_room", {
-            method: "POST",
-            body: JSON.stringify({ p_room_id: room })
-        });
-        ended = true;
-        dialog.close();
-        status.textContent = "انتهت المحادثة";
-        draft.disabled = true;
-        endButton.disabled = true;
-        keyboard.classList.add("hidden");
-        addSystemMessage("تم إنهاء المحادثة.");
-    });
-
-    renderKeyboard();
-    renderShortcuts();
-
-    if (!room || !/^[0-9a-f-]{36}$/i.test(room)) {
-        setUnavailable("رابط المحادثة غير صحيح");
-    } else {
-        joinRoom().then(joined => {
-            if (!joined) {
-                setUnavailable("الغرفة ممتلئة أو منتهية");
-                return;
-            }
-            poll();
-        }).catch(() => setUnavailable("تعذر الاتصال بالغرفة"));
+    const body = await response.text();
+    if (!response.ok) {
+      return { ok: false, error: `HTTP ${response.status}: ${body || "بدون تفاصيل"}` };
     }
+    if (body !== "true") {
+      return { ok: false, error: `Supabase رفض الانضمام: ${body || "false"}` };
+    }
+    return { ok: true, error: "" };
+  } catch (error) {
+    return { ok: false, error: `تعذر الاتصال بـ Supabase: ${error.message}` };
+  }
+}
+
+async function poll() {
+  if (!room || ended) return;
+  try {
+    const roomResponse = await api("/rest/v1/chat_rooms?id=eq." + encodeURIComponent(room) + "&select=status");
+    const rooms = await roomResponse.json();
+    if (rooms[0]?.status === "ended") {
+      ended = true;
+      addSystemMessage("الطرف الآخر خرج من المحادثة.");
+      status.textContent = "انتهت المحادثة";
+      text.disabled = true;
+      return;
+    }
+
+    let path = "/rest/v1/chat_messages?room_id=eq." +
+      encodeURIComponent(room) + "&order=created_at.asc&sender=eq.deaf";
+    if (lastCreatedAt) path += "&created_at=gt." + encodeURIComponent(lastCreatedAt);
+
+    const response = await api(path);
+    const incoming = await response.json();
+    for (const message of incoming) {
+      if (!document.querySelector('[data-id="' + message.id + '"]')) addMessage(message);
+      lastCreatedAt = message.created_at;
+    }
+    status.textContent = "متصل";
+  } catch (error) {
+    console.error("[Banan][Web][Supabase] poll failed", error);
+    status.textContent = "جارٍ إعادة الاتصال…";
+  }
+  setTimeout(poll, 1000);
+}
+
+document.querySelector("#composer").addEventListener("submit", async event => {
+  event.preventDefault();
+  const value = text.value.trim();
+  if (!value || ended) return;
+  const message = { room_id: room, text: value, sender: "hearing" };
+  const response = await api("/rest/v1/chat_messages", {
+    method: "POST",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify(message)
+  });
+  if (response.ok) {
+    addMessage({ ...message, id: crypto.randomUUID() }, "hearing");
+    text.value = "";
+  }
+});
+
+const dialog = document.querySelector("#confirm");
+document.querySelector("#end").addEventListener("click", () => dialog.showModal());
+document.querySelector("#cancel").addEventListener("click", () => dialog.close());
+document.querySelector("#confirmEnd").addEventListener("click", async () => {
+  await api("/rest/v1/rpc/end_chat_room", {
+    method: "POST",
+    body: JSON.stringify({ p_room_id: room })
+  });
+  ended = true;
+  dialog.close();
+  addSystemMessage("تم إنهاء المحادثة.");
+  status.textContent = "انتهت المحادثة";
+  text.disabled = true;
+});
+
+if (!room) {
+  status.textContent = "رابط المحادثة غير صحيح";
+  text.disabled = true;
+  document.querySelector("#end").disabled = true;
+} else {
+  joinRoom().then(result => {
+    if (!result.ok) {
+      ended = true;
+      console.error("[Banan][Web][Supabase] join_chat_room failed:", result.error);
+      status.textContent = result.error;
+      text.disabled = true;
+      document.querySelector("#end").disabled = true;
+      addSystemMessage(result.error);
+      return;
+    }
+    poll();
+  });
+}
 </script>
 </body>
 </html>
